@@ -34,10 +34,10 @@ cFg = 7
 
 # App
 appName = "Powerful Pee & Potence"
-appVersion = "0.0.10a"
+appVersion = "0.0.11a"
 appAuthor = "github.com/PitWD"
 appCopyright = "(c) GPL by"
-appDate = "10.05.2025"
+appDate = "01.12.2026"
 
 # OS
 iOS = 0  # iOS special (a-shell)
@@ -96,6 +96,7 @@ def LoadSettings(TrainType = 'Default'):
         'TriggerScreenSaver': config.get('Global', 'TriggerScreenSaver') if config.has_option('Global', 'TriggerScreenSaver') else '0',
         'TriggerScrTime': config.get('Global', 'TriggerScrTime') if config.has_option('Global', 'TriggerScrTime') else '60',
         'TriggerScrText_X': config.get('Global', 'TriggerScrText_X') if config.has_option('Global', 'TriggerScrText_X') else 'xscreensaver-command -deactivate > /dev/null 2>&1',
+        'TriggerScrText_KDE': config.get('Global', 'TriggerScrText_KDE') if config.has_option('Global', 'TriggerScrText_KDE') else '(qdbus6 org.freedesktop.ScreenSaver /ScreenSaver SimulateUserActivity || qdbus org.freedesktop.ScreenSaver /ScreenSaver SimulateUserActivity) > /dev/null 2>&1',
         'TriggerScrText_Mac': config.get('Global', 'TriggerScrText_Mac') if config.has_option('Global', 'TriggerScrText_Mac') else 'caffeinate -u -t 90',
         'TriggerScrText_Win': config.get('Global', 'TriggerScrText_Win') if config.has_option('Global', 'TriggerScrText_Win') else '''powershell -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('+')"''',
         'TriggerScrStart': config.get('Global', 'TriggerScrStart') if config.has_option('Global', 'TriggerScrStart') else 'termux-wake-lock',
@@ -125,6 +126,7 @@ def LoadSettings(TrainType = 'Default'):
             config.set('Global', 'TriggerScreenSaver', iniVal['TriggerScreenSaver'])
             config.set('Global', 'TriggerScrTime', iniVal['TriggerScrTime'])
             config.set('Global', 'TriggerScrText_X', iniVal['TriggerScrText_X'])
+            config.set('Global', 'TriggerScrText_KDE', iniVal['TriggerScrText_KDE'])
             config.set('Global', 'TriggerScrText_Mac', iniVal['TriggerScrText_Mac'])
             config.set('Global', 'TriggerScrText_Win', iniVal['TriggerScrText_Win'])
             config.set('Global', 'TriggerScrStart', iniVal['TriggerScrStart'])
@@ -259,6 +261,7 @@ def LoadSettings(TrainType = 'Default'):
     iniVal['msgSpaceEnter'] = iniVal['msgSpaceEnter'].strip('"')
     iniVal['msgStartDelay'] = iniVal['msgStartDelay'].strip('"')
     iniVal['TriggerScrText_X'] = iniVal['TriggerScrText_X'].strip('"')
+    iniVal['TriggerScrText_KDE'] = iniVal['TriggerScrText_KDE'].strip('"')
     iniVal['TriggerScrText_Mac'] = iniVal['TriggerScrText_Mac'].strip('"')
     iniVal['TriggerScrText_Win'] = iniVal['TriggerScrText_Win'].strip("'")  # Win string is encapsulated in single quotes
     iniVal['TriggerScrStart'] = iniVal['TriggerScrStart'].strip('"')
@@ -294,7 +297,11 @@ def TriggerWatchDog():
         # "xset s reset" X11 - no window-manager
         # "xdotool mousemove_relative 1 0 && xdotool mousemove_relative -- -1 0" probably works with all window-managers
         # "xscreensaver-command -deactivate > /dev/null 2>&1" may work with a lot window-managers
-        os.system(iniVal['TriggerScrText_X'])
+        if (os.environ.get('XDG_SESSION_TYPE') == 'wayland'
+                and 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':')):
+            os.system(iniVal['TriggerScrText_KDE'])
+        else:
+            os.system(iniVal['TriggerScrText_X'])
     
     else:
         # other OS
@@ -626,7 +633,7 @@ def GetKeyPress():
                         # iOS special - swap Enter and Space (Enter for Pause / Space + Enter for Cancel)
                         if key == 'Enter':
                             key = ' '
-                        elif key[0] == ' ':
+                        elif key[0] == ' ' or key[0] == 'x':
                             key = 'Enter'
                     
                     return key
