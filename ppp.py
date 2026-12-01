@@ -34,7 +34,7 @@ cFg = 7
 
 # App
 appName = "Powerful Pee & Potence"
-appVersion = "0.0.11a"
+appVersion = "0.0.12a"
 appAuthor = "github.com/PitWD"
 appCopyright = "(c) GPL by"
 appDate = "01.12.2026"
@@ -311,7 +311,7 @@ def IsQuit(key):
     quitKeys = ['q', 'Q',
                 'Ctrl-C',
                 'Ctrl-Q',
-                'Back'
+                'Back',
                 'Del',
                 'Esc']
     if key in quitKeys:
